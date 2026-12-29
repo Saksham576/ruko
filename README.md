@@ -4,6 +4,8 @@ Ruko means "stop". It is an open agentic website that checks a message, link or 
 
 Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 
+Live at https://saksham576.github.io/ruko/
+
 ## How it works
 
 - `js/checks.js` holds the rules: 15 for wording in English, Hindi and Hinglish, plus checks on links and UPI requests. `js/links.js` reads links and `upi://` requests without opening them.
