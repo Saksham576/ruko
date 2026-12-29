@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ruko",
+      "front_man": "ruko_guard",
+      "aliases": [
+        "ruko",
+        "ruko_guard"
+      ],
+      "url": "ruko"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

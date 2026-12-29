@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruko: check before you pay</title>
+<meta name="description" content="Paste a message, link or UPI request and see the scam signs in it before you pay.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="board">
+  <p class="hi" lang="hi">रुको</p>
+  <h1>Ruko</h1>
+  <p class="tag">Stop. Check. Then pay.</p>
+</header>
+<main>
+  <section class="checker" aria-labelledby="check-heading">
+    <form id="check-form">
+      <h2 id="check-heading"><label for="message">Got a message asking for money?</label></h2>
+      <p id="message-help">Paste the message, link or UPI request. Hindi, English or a mix.</p>
+      <textarea id="message" rows="7" maxlength="4000" aria-describedby="message-help message-error"></textarea>
+      <p id="message-error" class="error" role="alert"></p>
+      <button type="submit" class="go">Check it</button>
+      <div class="examples">
+        <p id="examples-label">Or try one:</p>
+        <ul id="examples" aria-labelledby="examples-label"></ul>
+      </div>
+    </form>
+    <div id="result" class="result" data-verdict="idle" tabindex="-1" aria-live="polite">
+      <svg class="gate" viewBox="0 -70 560 320" aria-hidden="true">
+        <rect class="post" x="40" y="96" width="26" height="140"/>
+        <rect class="foot" x="18" y="232" width="70" height="12"/>
+        <g class="arm">
+          <rect class="weight" x="10" y="98" width="34" height="38"/>
+          <rect class="bar" x="40" y="106" width="490" height="22"/>
+          <g class="bands"><path d="M110 106h44l-22 22h-44zM198 106h44l-22 22h-44zM286 106h44l-22 22h-44zM374 106h44l-22 22h-44zM462 106h44l-22 22h-44z"/></g>
+        </g>
+        <circle class="pivot" cx="53" cy="117" r="9"/>
+        <circle class="lamp" cx="53" cy="78" r="15"/>
+      </svg>
+      <p id="headline" class="headline">The gate is waiting.</p>
+      <p id="caution" class="caution">Your message is checked on this device. Nothing is sent anywhere.</p>
+      <div id="details"></div>
+    </div>
+  </section>
+
+  <section class="paid" aria-labelledby="paid-heading">
+    <div>
+      <h2 id="paid-heading">Already paid?</h2>
+      <a class="call" href="tel:1930">Call 1930</a>
+      <p>This is India's cyber fraud helpline. Call before you do anything else, then your bank. After that, file it at <a id="portal-link" href="https://cybercrime.gov.in">cybercrime.gov.in</a>.</p>
+    </div>
+    <form id="report-form">
+      <p>Write down what they will ask for. It stays on this page.</p>
+      <div class="pair">
+        <label>When it happened <input name="when" maxlength="80"></label>
+        <label>Amount lost <input name="amount" maxlength="40" inputmode="decimal"></label>
+      </div>
+      <label>Paid to (UPI ID, account or number) <input name="paidTo" maxlength="120"></label>
+      <label>Transaction reference (UTR) <input name="reference" maxlength="60"></label>
+      <label>What happened <textarea name="how" rows="3" maxlength="1200"></textarea></label>
+      <p id="report-error" class="error" role="alert"></p>
+      <button type="submit">Write my report</button>
+      <div id="report" hidden>
+        <pre id="report-text" tabindex="0"></pre>
+        <p id="report-missing"></p>
+        <button type="button" id="copy-report">Copy report</button>
+        <span id="copied" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="agents" aria-labelledby="agents-heading">
+    <h2 id="agents-heading">Let your site's agent ask Ruko first</h2>
+    <p>Agents will soon pay for people. Any open agentic website can ask Ruko about a payment request before it goes ahead. It gets the same answer you see above, with the reasons and sources.</p>
+    <p class="address"><code id="network-url"></code> <button type="button" id="copy-url">Copy address</button></p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Talk it through</h2>
+    <p>Describe a call or a request in your own words, and the assistant runs the same checks for you.</p>
+    <p class="assistant-note">Unlike the checker above, the assistant sends your messages, and what you pasted above, to the AI provider you choose in the settings below. Leave out account numbers, PINs and OTPs.</p>
+    <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load, and the checker above still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p id="limits">Ruko compares text with fixed rules for scams that are already known. It cannot look up who owns a UPI ID, phone number or website, and it never calls anything safe.</p>
+</footer>
+</body>
+</html>
