@@ -6,6 +6,26 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 
 Live at https://saksham576.github.io/ruko/
 
+
+## See it in action
+
+[Live checker](https://saksham576.github.io/ruko/) · [Portfolio case study](https://saksham576.github.io/#ruko)
+
+![Ruko checker interface showing a flagged scam message](https://raw.githubusercontent.com/Saksham576/Saksham576.github.io/main/img/ruko.webp)
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[Browser UI] --> C[Shared check function]
+  B[External agent] --> D[Read-only agent bridge]
+  D --> C
+  C --> E[Text rules]
+  C --> F[Link and UPI parsing]
+  E --> G[Evidence and warning]
+  F --> G
+```
+
 ## How it works
 
 - `js/checks.js` holds the rules: 15 for wording in English, Hindi and Hinglish, plus checks on links and UPI requests. `js/links.js` reads links and `upi://` requests without opening them.
