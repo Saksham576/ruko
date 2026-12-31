@@ -1,0 +1,19 @@
+name: Ruko flagged a genuine message
+description: A real message or website that Ruko called a scam
+labels: [false alarm]
+body:
+  - type: markdown
+    attributes:
+      value: "**Issues are public.** Replace names, phone numbers, account numbers, UPI IDs and codes with made-up ones first."
+  - type: textarea
+    id: text
+    attributes:
+      label: The message or link, with personal details replaced
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How do you know it is genuine?
+    validations:
+      required: true

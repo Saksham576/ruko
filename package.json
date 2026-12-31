@@ -1,0 +1,17 @@
+{
+  "name": "ruko-check",
+  "version": "0.1.0",
+  "description": "Check a message, link or UPI request for the signs of scams common in India. Offline, no dependencies.",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "types": "./index.d.ts",
+  "bin": { "ruko-check": "bin/ruko.js" },
+  "files": ["index.js", "index.d.ts", "bin/", "js/checks.js", "js/links.js", "js/languages/"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "keywords": ["upi", "scam", "fraud", "phishing", "india", "hindi", "hinglish", "security"],
+  "homepage": "https://saksham576.github.io/ruko/",
+  "repository": { "type": "git", "url": "git+https://github.com/Saksham576/ruko.git" },
+  "bugs": "https://github.com/Saksham576/ruko/issues",
+  "license": "MIT"
+}

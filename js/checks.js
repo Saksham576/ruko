@@ -1,5 +1,6 @@
 // Ruko's rules. The page, its assistant and every agent site that calls Ruko all use
 // check() below, so they always give the same answer for the same text.
+import { LANGUAGES } from "./languages/index.js";
 import { findLinks, findUpi } from "./links.js";
 
 export const SOURCES = {
@@ -20,9 +21,37 @@ const URGENT = /urgent|immediately|right now|within \d+\s?(?:min|hour|hrs?)|in \
 
 // Sentences that warn people, such as "Never share your OTP", are how real banks write.
 // They are removed before the rules run, so a genuine alert is not read as a scam.
-const WARNING = /[^.!?\n।]*\b(?:never|do not|don'?t|kabhi)\b[^.!?\n।]*\b(?:share|disclose|reveal|give|batay?e?n?)\b[^.!?\n।]*|[^.!?\n।]*(?:साझा न|शेयर न|न बताएं|न बताएँ)[^.!?\n।]*/gi;
+const SECRET = /\b(?:otp|cvv|u?pin|password|passcode)\b|ओटीपी|पिन|पासवर्ड|सीवीवी/i;
+const WARNS = /\b(?:never|do not|don'?t|kabhi)\b.*\b(?:share|disclose|reveal|give|batay?e?n?)\b|(?:साझा|शेयर) (?:न|ना|मत)(?=\s|$)/i;
+// These words also open a scammer's "do not tell anyone", so they count only beside a secret.
+const WARNS_WITH_SECRET = /\b(?:never|do not|don'?t)\b.*\btell\b|\b(?:mat|na)\s+(?:bata|share|bhej|de\b|den\b|do\b)|(?:^|\s)(?:न|ना|मत) (?:बता|दें|दीजिए|भेज)/i;
+// "Do not share this with anyone, send me the OTP" warns and asks at once. The ask wins.
+const ASKS_ANYWAY = /(?:[,;:]|\b(?:and|then|but|just|aur|phir)\b|और)\s*(?:(?:please|pls|kindly|just|now|quickly)\s+)*(?:send|share|tell|give|forward|provide|confirm|bata|bhej|बता|भेज)(?![^,]*\bor\b)[^,]*(?:\b(?:otp|cvv|pin|password)\b|ओटीपी|पिन|पासवर्ड)/i;
 
-const RULES = [
+function isWarning(sentence, languages) {
+  const warns = WARNS.test(sentence) || (SECRET.test(sentence) && WARNS_WITH_SECRET.test(sentence)) || languages.some((l) => l.warning?.test(sentence));
+  return warns && !ASKS_ANYWAY.test(sentence);
+}
+
+const withoutWarnings = (text, languages) => text.split(/(?<=[.!?\n।])/).map((s) => (isWarning(s, languages) ? " " : s)).join("");
+
+/** Undo tricks that keep a word readable to people but hide it from a rule. */
+function plain(text) {
+  return text.normalize("NFKC").replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "");
+}
+
+/** For rules only: one spelling for Devanagari letters with a dot below, and one set of digits. */
+function comparable(text) {
+  return text.replace(/\u093c/g, "").replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966));
+}
+
+/** Add the words each language file offers for the same part of the same rule. */
+function extend(pattern, words) {
+  const all = words.filter(Boolean).map((w) => w.source);
+  return all.length ? new RegExp([pattern.source, ...all].join("|"), "i") : pattern;
+}
+
+const BASE_RULES = [
   {
     id: "video_arrest", level: "stop",
     all: [/\bcbi\b|\bed\b|police|customs|narcotics|\bncb\b|crime branch|\btrai\b|court|judge|पुलिस|सीबीआई|कोर्ट/i, /digital(?:ly)? arrest|video call|skype|arrest|warrant|money laundering|गिरफ्तार|अरेस्ट|वारंट/i],
@@ -123,6 +152,9 @@ const RULES = [
   },
 ];
 
+/** Rule ids a language file may extend, and how many parts each rule has. */
+export const RULE_PARTS = Object.fromEntries(BASE_RULES.map((rule) => [rule.id, rule.all.length]));
+
 /** The part of the text a rule matched, to show the reader what set it off. */
 function matched(rule, text) {
   const found = [];
@@ -173,16 +205,27 @@ const STEPS = {
  *
  * The answer is never "safe": a scam worded in a new way can pass every rule.
  */
-export function check(input) {
-  const text = String(input ?? "").trim();
-  if (text.length < 4) return { ok: false, reason: "Paste the message, link or payment request first.", field: "text" };
-  if (text.length > 4000) return { ok: false, reason: "That is over 4,000 characters. Paste only the part that asks for something.", field: "text" };
+export const check = createChecker(LANGUAGES);
+
+/** Build a check() that also reads the given language files, such as a draft under review. */
+export function createChecker(languages) {
+  const rules = BASE_RULES.map((rule) => ({ ...rule, all: rule.all.map((p, i) => extend(p, languages.map((l) => l.rules[rule.id]?.[i]))) }));
+  const money = extend(MONEY, languages.map((l) => l.money));
+  const urgent = extend(URGENT, languages.map((l) => l.urgent));
+  return (input) => runCheck(input, { languages, rules, money, urgent });
+}
+
+function runCheck(input, words) {
+  const raw = String(input ?? "").trim();
+  if (raw.length < 4) return { ok: false, reason: "Paste the message, link or payment request first.", field: "text" };
+  if (raw.length > 4000) return { ok: false, reason: "That is over 4,000 characters. Paste only the part that asks for something.", field: "text" };
+  const text = plain(raw);
   const links = findLinks(text);
   const upi = findUpi(text);
-  const body = text.replace(WARNING, " ");
+  const body = withoutWarnings(comparable(text), words.languages);
   const hasContact = links.length > 0 || PHONE.test(body);
   const findings = [];
-  for (const rule of RULES) {
+  for (const rule of words.rules) {
     const hit = matched(rule, body);
     if (hit) {
       const level = rule.withContact && hasContact ? rule.withContact : rule.level;
@@ -191,8 +234,8 @@ export function check(input) {
   }
   for (const link of links) findings.push(...linkFindings(link));
   for (const request of upi) findings.push(...upiFindings(request));
-  const urgent = body.match(URGENT);
-  if (urgent && (findings.length || MONEY.test(body))) {
+  const urgent = body.match(words.urgent);
+  if (urgent && (findings.length || words.money.test(body))) {
     findings.push({ id: "hurry", level: "warn", title: "You are being rushed", why: "Hurry is the tool. A genuine payment can wait ten minutes.", source: "portal", matched: [urgent[0]] });
   }
   const stops = findings.filter((f) => f.level === "stop");
