@@ -6,13 +6,13 @@
 const BRANDS = [
   { name: "SBI", tokens: ["sbi", "onlinesbi", "yono", "yonosbi"], real: ["sbi.bank.in", "sbi", "sbi.co.in", "sbicard.com"], bank: true },
   { name: "HDFC Bank", tokens: ["hdfc", "hdfcbank"], real: ["hdfc.bank.in", "hdfcbank.com", "hdfc.com"], bank: true },
-  { name: "ICICI Bank", tokens: ["icici", "icicibank"], real: ["icici.bank.in", "icicibank.com"], bank: true },
+  { name: "ICICI Bank", tokens: ["icici", "icicibank"], real: ["icici.bank.in", "icicibank.com", "icicidirect.com", "icicilombard.com", "iciciprulife.com", "icicipruamc.com"], bank: true },
   { name: "Axis Bank", tokens: ["axisbank"], real: ["axis.bank.in", "axisbank.com", "axisbank.co.in"], bank: true },
-  { name: "Kotak", tokens: ["kotak", "kotakbank"], real: ["kotak.bank.in", "kotak.com", "kotakbank.com"], bank: true },
+  { name: "Kotak", tokens: ["kotak", "kotakbank"], real: ["kotak.bank.in", "kotak.com", "kotakbank.com", "kotaksecurities.com", "kotaklife.com", "kotakmf.com"], bank: true },
   { name: "Punjab National Bank", tokens: ["pnb", "pnbindia"], real: ["pnb.bank.in", "pnbindia.in"], bank: true },
-  { name: "Paytm", tokens: ["paytm"], real: ["paytm.com", "paytmbank.com", "paytm.in"] },
+  { name: "Paytm", tokens: ["paytm"], real: ["paytm.com", "paytmbank.com", "paytm.in", "paytmmoney.com"] },
   { name: "PhonePe", tokens: ["phonepe"], real: ["phonepe.com"] },
-  { name: "Amazon", tokens: ["amazon"], real: ["amazon.in", "amazon.com"] },
+  { name: "Amazon", tokens: ["amazon"], real: ["amazon.in", "amazon.com", "amazon.co.uk", "media-amazon.com"] },
   { name: "Flipkart", tokens: ["flipkart"], real: ["flipkart.com"] },
   { name: "IRCTC", tokens: ["irctc"], real: ["irctc.co.in", "irctc.com"] },
   { name: "India Post", tokens: ["indiapost", "indianpost"], real: ["indiapost.gov.in"], gov: true },
@@ -22,7 +22,7 @@ const BRANDS = [
   { name: "EPFO", tokens: ["epfo", "epfindia"], real: ["epfindia.gov.in"], gov: true },
 ];
 const SHORTENERS = ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rb.gy", "shorturl.at", "tiny.cc", "ow.ly", "rebrand.ly"];
-const LINK = /(?:https?:\/\/|www\.)[^\s<>"'`]+|(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:com|in|org|net|co|ly|gd|cc|gy|at|me|info|xyz|top|online|site|shop|live|club|vip|icu|app|link|click|buzz|sbi|apk)(?:\/[^\s<>"'`]*)?(?![\w@])/gi;
+const LINK = /(?:https?:\/\/|www\.)[^\s<>"'`]+|(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:com|in|org|net|co|ly|gd|cc|gy|at|me|info|xyz|top|online|site|shop|live|club|vip|icu|app|link|click|buzz|sbi|uk|apk)(?:\/[^\s<>"'`]*)?(?![\w@])/gi;
 const UPI = /upi:\/\/[a-z]+\?[^\s<>"'`]+/gi;
 
 const under = (host, domain) => host === domain || host.endsWith("." + domain);
@@ -37,7 +37,9 @@ function nearly(a, b) {
 
 /** The brand a host imitates, or null when it belongs to the brand or names none. */
 export function imitates(host) {
-  const words = host.split(/[.-]/).map((w) => w.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e"));
+  // Anyone can host a file on amazonaws.com, so that suffix says nothing about the owner:
+  // the rest of the name is still checked.
+  const words = host.replace(/(?:^|\.)amazonaws\.com$/, "").split(/[.-]/).map((w) => w.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e"));
   for (const brand of BRANDS) {
     const real = brand.real.some((d) => under(host, d)) || (brand.bank && under(host, "bank.in")) || (brand.gov && under(host, "gov.in"));
     if (real) return null;
