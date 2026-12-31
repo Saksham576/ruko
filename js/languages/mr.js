@@ -1,5 +1,5 @@
-// Marathi. Drafted with an AI assistant and not yet reviewed by a native speaker.
-// Set `reviewed` to true, and add your name, once you have read every line.
+// Marathi. Drafted with an AI assistant and not yet reviewed by a native speaker, so it is off.
+// To turn it on, read every line, set `reviewed` to true and add your name here.
 export default {
   code: "mr",
   name: "Marathi",

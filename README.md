@@ -28,7 +28,7 @@ flowchart LR
 
 ## How it works
 
-- `js/checks.js` holds the rules: 15 for wording in English, Hindi and Hinglish, with other languages in `js/languages/`, plus checks on links and UPI requests. `js/links.js` reads links and `upi://` requests without opening them.
+- `js/checks.js` holds the rules: 15 for wording in English, Hindi and Hinglish, with room for other languages in `js/languages/`, plus checks on links and UPI requests. `js/links.js` reads links and `upi://` requests without opening them.
 - The page, its assistant and other sites all call the same `check()`, so they get the same answer.
 - The checker runs in the browser and sends nothing. The assistant sends its chat, and any text it reads from the page, to the AI provider the visitor chooses, with the visitor's own key.
 - `ruko.hocon` is the agent network. `bridge/bridge-actions.js` shares two read-only actions, `check_request` and `get_site_state`, with any site.
@@ -63,7 +63,7 @@ It exits with 0 for no known signs, 1 for look closer and 2 for stop. Add `--jso
 
 ## Contribute
 
-New languages, missed scams and false alarms are all welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Marathi is in and needs a native speaker to review it.
+New languages, missed scams and false alarms are all welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). A Marathi draft is ready and stays switched off until a native speaker reviews it.
 
 ## Run the site
 

@@ -4,7 +4,7 @@
 
 First version as a package, with a command line and type definitions.
 
-- Added Marathi, awaiting review by a native speaker, and a way to add languages as single files.
+- Languages can be added as single files. A Marathi draft is included, switched off until a native speaker reviews it.
 - Scams that open with "do not share this" are no longer skipped.
 - Invisible characters, styled letters and Devanagari digits no longer hide a scam.
 - Genuine "do not tell anyone your OTP" messages are no longer flagged.

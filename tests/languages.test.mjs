@@ -1,9 +1,19 @@
 // Every language file is held to the same bar, so a new one needs no new test code.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { check, LANGUAGES, RULE_PARTS } from "../index.js";
+import { ALL_LANGUAGES, check as liveCheck, createChecker, LANGUAGES, RULE_PARTS } from "../index.js";
 
-for (const lang of LANGUAGES) {
+test("a draft language is off until someone reviews it", () => {
+  const draft = { ...ALL_LANGUAGES[0], reviewed: false };
+  const [, text] = draft.scams[0];
+  assert.ok(LANGUAGES.every((l) => l.reviewed));
+  assert.equal(createChecker([draft])(text).verdict, draft.scams[0][0]);
+  for (const l of ALL_LANGUAGES.filter((x) => !x.reviewed)) assert.equal(liveCheck(l.scams[0][1]).verdict, "none", l.name);
+});
+
+for (const lang of ALL_LANGUAGES) {
+  // Drafts are tested as if they were on, together with every language already in use.
+  const check = createChecker([...new Set([...LANGUAGES, lang])]);
   test(`${lang.name}: rules fit the ones in checks.js`, () => {
     for (const [id, parts] of Object.entries(lang.rules)) {
       assert.ok(RULE_PARTS[id], `unknown rule ${id}`);

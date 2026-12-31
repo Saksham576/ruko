@@ -24,7 +24,7 @@ Two things to know when writing patterns:
 - `\b` does not work next to Indian scripts. Use a longer word or phrase instead.
 - The checker turns ०-९ into 0-9 and drops the dot below a letter (फ़ becomes फ), so write patterns that way.
 
-`reviewed` stays `false` until someone who speaks the language has read every line. **Marathi needs that review now.**
+A new language is tested but switched off while `reviewed` is `false`. Set it to `true` only once someone who speaks the language has read every line. **The Marathi draft needs that review now.**
 
 ## Change a rule
 

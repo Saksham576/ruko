@@ -16,6 +16,8 @@ export interface CheckResult {
   steps: string[];
 }
 export function check(input: string): CheckResult | Failure;
+/** Build a check() that also reads the given language files, such as a draft under review. */
+export function createChecker(languages: Language[]): typeof check;
 
 export interface ReportFacts { when?: string; amount?: string; paidTo?: string; reference?: string; how?: string }
 export function draftReport(facts: ReportFacts): { ok: true; text: string; missing: string[]; next: string[] } | Failure;
@@ -39,6 +41,9 @@ export interface Language {
   scams: [Verdict, string, string][];
   genuine: string[];
 }
+/** Every language file, including drafts that nobody has reviewed. */
+export const ALL_LANGUAGES: Language[];
+/** The reviewed languages, which check() uses. */
 export const LANGUAGES: Language[];
 export const RULE_PARTS: Record<string, number>;
 export const SOURCES: Record<string, Source>;

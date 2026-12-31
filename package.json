@@ -9,7 +9,7 @@
   "files": ["index.js", "index.d.ts", "bin/", "js/checks.js", "js/links.js", "js/languages/"],
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test tests/*.test.mjs" },
-  "keywords": ["upi", "scam", "fraud", "phishing", "india", "hindi", "hinglish", "marathi", "security"],
+  "keywords": ["upi", "scam", "fraud", "phishing", "india", "hindi", "hinglish", "security"],
   "homepage": "https://saksham576.github.io/ruko/",
   "repository": { "type": "git", "url": "git+https://github.com/Saksham576/ruko.git" },
   "bugs": "https://github.com/Saksham576/ruko/issues",
